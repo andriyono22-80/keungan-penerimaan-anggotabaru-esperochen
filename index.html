@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keuangan PMR Madya - SMPN 2 Pekuncen</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans">
+
+  <div class="max-w-4xl mx-auto p-4 sm:p-6">
+    <!-- Header -->
+    <header class="bg-red-700 text-white p-6 rounded-xl shadow-md mb-6 flex items-center justify-between">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold">Sistem Keuangan Kegiatan</h1>
+        <p class="text-red-100 text-sm mt-1">Penerimaan Anggota Baru PMR Madya — SMP Negeri 2 Pekuncen</p>
+      </div>
+      <div class="bg-white text-red-700 font-extrabold px-3 py-2 rounded-lg text-lg sm:text-xl shadow shrink-0">✚ PMR</div>
+    </header>
+
+    <!-- Ringkasan Saldo -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+      <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-emerald-500">
+        <p class="text-xs text-slate-500 uppercase font-semibold">Total Pemasukan</p>
+        <p id="total-masuk" class="text-xl font-bold text-emerald-600 mt-1">Rp 0</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-rose-500">
+        <p class="text-xs text-slate-500 uppercase font-semibold">Total Pengeluaran</p>
+        <p id="total-keluar" class="text-xl font-bold text-rose-600 mt-1">Rp 0</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl shadow-sm border-l-4 border-blue-600">
+        <p class="text-xs text-slate-500 uppercase font-semibold">Sisa Saldo Kas</p>
+        <p id="sisa-saldo" class="text-xl font-bold text-blue-700 mt-1">Rp 0</p>
+      </div>
+    </div>
+
+    <!-- Form Input Transaksi -->
+    <div class="bg-white p-6 rounded-xl shadow-sm mb-6">
+      <h2 class="text-lg font-bold mb-4 text-slate-700">Catat Transaksi Baru</h2>
+      <form id="form-transaksi" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Tanggal</label>
+          <input type="date" id="tanggal" required class="w-full border rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Jenis Transaksi</label>
+          <select id="jenis" required class="w-full border rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+            <option value="Pemasukan">Pemasukan (+)</option>
+            <option value="Pengeluaran">Pengeluaran (-)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Kategori</label>
+          <select id="kategori" required class="w-full border rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+            <option value="Iuran Peserta">Iuran Peserta</option>
+            <option value="Dana Sekolah / BOS">Dana Sekolah / BOS</option>
+            <option value="Konsumsi">Konsumsi</option>
+            <option value="Perlengkapan & P3K">Perlengkapan & P3K</option>
+            <option value="Kesekretariatan & Sertifikat">Kesekretariatan & Sertifikat</option>
+            <option value="Lain-lain">Lain-lain</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Nominal (Rp)</label>
+          <input type="number" id="nominal" placeholder="Contoh: 50000" required min="1" class="w-full border rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-medium mb-1">Keterangan / Uraian</label>
+          <input type="text" id="keterangan" placeholder="Contoh: Pembelian air mineral 3 dus & obat merah" required class="w-full border rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-sm font-medium mb-1">Penanggung Jawab (Bendahara / Panitia)</label>
+          <input type="text" id="pj" placeholder="Nama panitia yang mencatat" required class="w-full border rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-red-500 outline-none">
+        </div>
+        <div class="sm:col-span-2">
+          <button type="submit" id="btn-simpan" class="w-full bg-red-700 hover:bg-red-800 text-white font-semibold py-2.5 rounded-lg transition cursor-pointer">
+            Simpan ke Google Sheet
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Tabel Riwayat -->
+    <div class="bg-white p-6 rounded-xl shadow-sm overflow-x-auto">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-lg font-bold text-slate-700">Riwayat Transaksi</h2>
+        <button onclick="muatData()" class="text-sm text-red-700 hover:underline font-medium cursor-pointer">↻ Segarkan Data</button>
+      </div>
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="border-b bg-slate-100 text-slate-600">
+            <th class="p-3">Tanggal</th>
+            <th class="p-3">Keterangan</th>
+            <th class="p-3">Kategori</th>
+            <th class="p-3">Nominal</th>
+            <th class="p-3">PJ</th>
+          </tr>
+        </thead>
+        <tbody id="tabel-body">
+          <tr><td colspan="5" class="p-4 text-center text-slate-400">Memuat data dari Google Sheet...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwnujQlo3OpgF7iM-4rOCTtRT48ecBubWmYHreO8f449TMeue_uqMBmnkLV_32upBQCKw/exec";
+
+    // Set tanggal hari ini secara default pada input tanggal
+    document.getElementById('tanggal').valueAsDate = new Date();
+
+    const formatRupiah = (angka) => {
+      return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+    };
+
+    async function muatData() {
+      const tbody = document.getElementById('tabel-body');
+      tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">Memuat data dari Google Sheet...</td></tr>';
+
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const json = await res.json();
+        const data = json.data || [];
+
+        let masuk = 0;
+        let keluar = 0;
+        tbody.innerHTML = '';
+
+        if (data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada transaksi tercatat.</td></tr>';
+        }
+
+        [...data].reverse().forEach(item => {
+          const nom = Number(item.Nominal) || 0;
+          const isMasuk = item.Jenis === 'Pemasukan';
+          if (isMasuk) masuk += nom; else keluar += nom;
+
+          const tglFormatted = item.Tanggal ? new Date(item.Tanggal).toLocaleDateString('id-ID', {
+            day: '2-digit', month: 'short', year: 'numeric'
+          }) : '-';
+
+          tbody.innerHTML += `
+            <tr class="border-b hover:bg-slate-50">
+              <td class="p-3 whitespace-nowrap">${tglFormatted}</td>
+              <td class="p-3 font-medium">${item.Keterangan || '-'}</td>
+              <td class="p-3 text-slate-500">${item.Kategori || '-'}</td>
+              <td class="p-3 font-semibold whitespace-nowrap ${isMasuk ? 'text-emerald-600' : 'text-rose-600'}">
+                ${isMasuk ? '+' : '-'} ${formatRupiah(nom)}
+              </td>
+              <td class="p-3 text-slate-600">${item.PJ || '-'}</td>
+            </tr>
+          `;
+        });
+
+        document.getElementById('total-masuk').innerText = formatRupiah(masuk);
+        document.getElementById('total-keluar').innerText = formatRupiah(keluar);
+        document.getElementById('sisa-saldo').innerText = formatRupiah(masuk - keluar);
+
+      } catch (err) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-red-500">Gagal memuat data. Pastikan akses Web App Apps Script diatur ke "Siapa saja (Anyone)".</td></tr>';
+      }
+    }
+
+    document.getElementById('form-transaksi').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btn-simpan');
+      btn.disabled = true;
+      btn.innerText = 'Menyimpan ke Google Sheet...';
+
+      const payload = {
+        tanggal: document.getElementById('tanggal').value,
+        jenis: document.getElementById('jenis').value,
+        kategori: document.getElementById('kategori').value,
+        nominal: document.getElementById('nominal').value,
+        keterangan: document.getElementById('keterangan').value,
+        pj: document.getElementById('pj').value
+      };
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        document.getElementById('form-transaksi').reset();
+        document.getElementById('tanggal').valueAsDate = new Date();
+        
+        setTimeout(() => {
+          muatData();
+          btn.disabled = false;
+          btn.innerText = 'Simpan ke Google Sheet';
+        }, 1200);
+      } catch (error) {
+        alert('Terjadi kesalahan saat menyimpan data.');
+        btn.disabled = false;
+        btn.innerText = 'Simpan ke Google Sheet';
+      }
+    });
+
+    muatData();
+  </script>
+</body>
+</html>
